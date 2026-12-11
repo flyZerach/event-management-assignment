@@ -1,0 +1,22 @@
+{
+  "name": "event-ticket-booking-system",
+  "private": true,
+  "workspaces": [
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,magenta \"npm:dev:api\" \"npm:dev:web\"",
+    "dev:api": "npm --workspace @event-booking/api run dev",
+    "dev:web": "npm --workspace @event-booking/web run dev",
+    "build": "npm run build --workspaces --if-present",
+    "test": "npm --workspace @event-booking/api test",
+    "lint": "npm run lint --workspaces --if-present",
+    "db:generate": "npm --workspace @event-booking/api run db:generate",
+    "db:push": "npm --workspace @event-booking/api run db:push",
+    "db:migrate": "npm --workspace @event-booking/api run db:migrate"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
+}
