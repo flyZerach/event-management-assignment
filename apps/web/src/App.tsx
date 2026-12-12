@@ -3,12 +3,14 @@ import { AuthProvider } from "./auth/AuthProvider";
 import AppLayout from "./components/layout/AppLayout";
 import BookingsPage from "./pages/BookingsPage";
 import EventsPage from "./pages/EventsPage";
+import AdminPage from "./pages/AdminPage";
 import LoginPage from "./pages/LoginPage";
 import NotFoundPage from "./pages/NotFoundPage";
 import RegisterPage from "./pages/RegisterPage";
 import HomeRedirect from "./routes/HomeRedirect";
 import SignedInOnly from "./routes/SignedInOnly";
 import SignedOutOnly from "./routes/SignedOutOnly";
+import AdminOnly from "./routes/AdminOnly";
 
 export default function App() {
   return (
@@ -24,6 +26,9 @@ export default function App() {
             <Route element={<SignedInOnly />}>
               <Route path="/events" element={<EventsPage />} />
               <Route path="/bookings" element={<BookingsPage />} />
+              <Route element={<AdminOnly />}>
+                <Route path="/admin" element={<AdminPage />} />
+              </Route>
             </Route>
             <Route path="*" element={<NotFoundPage />} />
           </Route>

@@ -16,6 +16,7 @@ export default function Header() {
             <>
               <NavLink className={({ isActive }) => `nav-link${isActive ? " active" : ""}`} to="/events">Events</NavLink>
               <NavLink className={({ isActive }) => `nav-link${isActive ? " active" : ""}`} to="/bookings">My bookings</NavLink>
+              {user?.role === "ADMIN" && <NavLink className={({ isActive }) => `nav-link${isActive ? " active" : ""}`} to="/admin">Admin</NavLink>}
               {user?.name && <span className="welcome-name">{user.name}</span>}
               <button className="button-quiet" onClick={signOut} type="button">Sign out</button>
             </>

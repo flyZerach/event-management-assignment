@@ -16,6 +16,16 @@ export interface EventRecord {
   availableSeats: number;
 }
 
+export interface EventInput {
+  code: string;
+  name: string;
+  venue: string;
+  category: string;
+  startsAt: string;
+  ticketPrice: number;
+  availableSeats: number;
+}
+
 export interface BookingRecord {
   id: string;
   userId: string;
@@ -110,6 +120,30 @@ export function getEvents(filters: EventFilters, token: string) {
   }
   const path = params.size > 0 ? `/api/events/search?${params}` : "/api/events";
   return request<EventRecord[]>(path, { token });
+}
+
+export function createEvent(input: EventInput, token: string) {
+  return request<EventRecord>("/api/events", { method: "POST", token, body: input });
+}
+
+export function updateEvent(eventId: string, input: EventInput, token: string) {
+  return request<EventRecord>(`/api/events/${encodeURIComponent(eventId)}`, {
+    method: "PUT",
+    token,
+    body: input,
+  });
+}
+
+export function addEventSeats(eventId: string, seats: number, token: string) {
+  return request<EventRecord>(`/api/events/${encodeURIComponent(eventId)}/add-seats`, {
+    method: "POST",
+    token,
+    body: { seats },
+  });
+}
+
+export function deleteEvent(eventId: string, token: string) {
+  return request<null>(`/api/events/${encodeURIComponent(eventId)}`, { method: "DELETE", token });
 }
 
 export function bookEvent(eventId: string, tickets: number, token: string) {

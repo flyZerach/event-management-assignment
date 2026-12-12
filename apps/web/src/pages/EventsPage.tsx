@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useLocation } from "react-router-dom";
 import EventCard from "../components/events/EventCard";
 import EmptyState from "../components/events/EmptyState";
 import ErrorState from "../components/events/ErrorState";
@@ -26,6 +27,7 @@ const EMPTY_FILTERS: EventFilterValues = {
 
 export default function EventsPage() {
   const { token } = useAuth();
+  const location = useLocation();
   const now = useCurrentTime();
   const [filters, setFilters] = useState<EventFilterValues>(EMPTY_FILTERS);
   const [events, setEvents] = useState<EventRecord[]>([]);
@@ -33,6 +35,7 @@ export default function EventsPage() {
   const [error, setError] = useState("");
   const [bookingEventId, setBookingEventId] = useState<string | null>(null);
   const [bookingFeedback, setBookingFeedback] = useState<Record<string, { type: "success" | "error"; message: string }>>({});
+  const routeNotice = (location.state as { notice?: string } | null)?.notice;
 
   const fetchEvents = useCallback(async (searchFilters: EventFilterValues) => {
     if (!token) return;
@@ -110,6 +113,8 @@ export default function EventsPage() {
         <h1>Find your next live moment.</h1>
         <p>A fresh list of events worth putting on the calendar.</p>
       </section>
+
+      {routeNotice && <p className="notice-box access-notice" role="status">{routeNotice}</p>}
 
       <section className="events-section" aria-labelledby="events-title">
         <div className="events-heading">
