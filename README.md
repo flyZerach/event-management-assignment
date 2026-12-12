@@ -42,7 +42,15 @@ npm run db:migrate        # Create/apply a local development migration
 
 The health and authentication tests use mocked Prisma methods so they can run without a local database. Set `JWT_SECRET` to a random value of at least 32 bytes and `JWT_EXPIRES_IN_SECONDS` to a positive integer in `.env`. Compose supplies a local development secret automatically; replace it before deployment.
 
-The API includes public user registration and login. Registration always assigns the `USER` role, stores a bcrypt password hash, and returns a signed JWT with an expiry. The bearer-token middleware validates HS256 tokens and attaches the user ID and role to the request. Event management, booking, cancellation, and admin authorization are not implemented yet.
+The API includes public user registration and login. Registration always assigns the `USER` role, stores a bcrypt password hash, and returns a signed JWT with an expiry. The bearer-token middleware validates HS256 tokens and attaches the user ID and role to the request. Authenticated users can list upcoming events and search by name, venue, category, date range, and price range. Admins can create, update, delete, and add seats to events.
+
+To create the local admin account, set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in the untracked `.env` file, then run:
+
+```sh
+npm run admin:create
+```
+
+The password must be at least 16 characters and no more than 72 UTF-8 bytes. The command hashes it, creates an `ADMIN` account only when that email is unused, and refuses to promote or overwrite an existing account. Booking, cancellation, and user-facing event pages remain to be implemented.
 
 ## Project layout
 

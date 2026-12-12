@@ -14,7 +14,8 @@
     "lint": "npm run lint --workspaces --if-present",
     "db:generate": "npm --workspace @event-booking/api run db:generate",
     "db:push": "npm --workspace @event-booking/api run db:push",
-    "db:migrate": "npm --workspace @event-booking/api run db:migrate"
+    "db:migrate": "npm --workspace @event-booking/api run db:migrate",
+    "admin:create": "npm --workspace @event-booking/api run admin:create"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

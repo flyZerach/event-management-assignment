@@ -1,6 +1,10 @@
-import "dotenv/config";
+import dotenv from "dotenv";
+import { dirname, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { authConfigFromEnvironment } from "./auth.js";
 import { createApp, type AppDatabase } from "./app.js";
+
+dotenv.config({ path: resolve(dirname(fileURLToPath(import.meta.url)), "../../../.env") });
 
 const { PrismaClient } = (await import("@prisma/client")) as unknown as {
   PrismaClient: new () => AppDatabase & { $disconnect(): Promise<void> };

@@ -16,7 +16,7 @@ export interface AuthDatabase {
   user: {
     findUnique(args: { where: { email: string } }): Promise<AuthUserRecord | null>;
     create(args: {
-      data: { name: string; email: string; passwordHash: string; role: "USER" };
+      data: { name: string; email: string; passwordHash: string; role: UserRole };
     }): Promise<AuthUserRecord>;
   };
 }
