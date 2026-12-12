@@ -5,6 +5,7 @@ interface EventForBooking {
   startsAt: Date;
   ticketPrice: unknown;
   availableSeats: number;
+  deletedAt?: Date | null;
 }
 
 interface BookingRecord {
@@ -23,10 +24,10 @@ interface BookingTransaction {
   event: {
     findUnique(args: {
       where: { id: string };
-      select: { id: true; startsAt: true; ticketPrice: true; availableSeats: true };
+      select: { id: true; startsAt: true; ticketPrice: true; availableSeats: true; deletedAt: true };
     }): Promise<EventForBooking | null>;
     updateMany(args: {
-      where: { id: string; availableSeats: { gte: number }; startsAt: { gt: Date } };
+      where: { id: string; availableSeats: { gte: number }; startsAt: { gt: Date }; deletedAt: null };
       data: { availableSeats: { decrement: number } };
     }): Promise<{ count: number }>;
     update(args: {
@@ -130,9 +131,9 @@ export function createBookingHandlers(database: BookingDatabase) {
       const result = await database.$transaction<BookingResult>(async (transaction) => {
         const event = await transaction.event.findUnique({
           where: { id: eventId },
-          select: { id: true, startsAt: true, ticketPrice: true, availableSeats: true },
+          select: { id: true, startsAt: true, ticketPrice: true, availableSeats: true, deletedAt: true },
         });
-        if (!event) return { kind: "not-found" };
+        if (!event || event.deletedAt) return { kind: "not-found" };
         const now = new Date();
         if (event.startsAt.getTime() <= now.getTime()) return { kind: "past-event" };
         if (event.availableSeats < tickets) return { kind: "insufficient-seats" };
@@ -141,15 +142,15 @@ export function createBookingHandlers(database: BookingDatabase) {
         if (!price) throw new Error("Ticket price exceeds the supported booking total");
 
         const updated = await transaction.event.updateMany({
-          where: { id: eventId, availableSeats: { gte: tickets }, startsAt: { gt: new Date() } },
+          where: { id: eventId, availableSeats: { gte: tickets }, startsAt: { gt: new Date() }, deletedAt: null },
           data: { availableSeats: { decrement: tickets } },
         });
         if (updated.count !== 1) {
           const currentEvent = await transaction.event.findUnique({
             where: { id: eventId },
-            select: { id: true, startsAt: true, ticketPrice: true, availableSeats: true },
+            select: { id: true, startsAt: true, ticketPrice: true, availableSeats: true, deletedAt: true },
           });
-          if (!currentEvent) return { kind: "not-found" };
+          if (!currentEvent || currentEvent.deletedAt) return { kind: "not-found" };
           if (currentEvent.startsAt.getTime() <= Date.now()) return { kind: "past-event" };
           return { kind: "insufficient-seats" };
         }

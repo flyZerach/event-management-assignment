@@ -108,7 +108,7 @@ describe("POST /api/events/:id/book", () => {
     expect(response.statusCode).toBe(201);
     expect(database.$transaction).toHaveBeenCalledOnce();
     expect(transaction.event.updateMany).toHaveBeenCalledWith({
-      where: { id: "event-1", availableSeats: { gte: 2 }, startsAt: { gt: expect.any(Date) } },
+      where: { id: "event-1", availableSeats: { gte: 2 }, startsAt: { gt: expect.any(Date) }, deletedAt: null },
       data: { availableSeats: { decrement: 2 } },
     });
     expect(transaction.booking.create).toHaveBeenCalledWith({

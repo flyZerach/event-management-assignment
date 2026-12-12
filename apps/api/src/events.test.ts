@@ -92,7 +92,7 @@ describe("GET /api/events", () => {
     expect(response.statusCode).toBe(200);
     expect(response.body).toEqual([makeEvent()]);
     expect(prisma.event.findMany).toHaveBeenCalledWith({
-      where: { startsAt: { gt: expect.any(Date) } },
+      where: { deletedAt: null, startsAt: { gt: expect.any(Date) } },
       orderBy: { startsAt: "asc" },
     });
   });
@@ -189,7 +189,10 @@ describe("admin event operations", () => {
     await handlers.remove(makeRequest({ auth: admin }), response as unknown as Response);
 
     expect(response.statusCode).toBe(204);
-    expect(prisma.event.delete).toHaveBeenCalledWith({ where: { id: "event-1" } });
+    expect(prisma.event.update).toHaveBeenCalledWith({
+      where: { id: "event-1" },
+      data: { deletedAt: expect.any(Date) },
+    });
   });
 
   it("adds seats atomically for an admin", async () => {

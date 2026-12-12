@@ -11,6 +11,7 @@ export interface EventRecord {
   startsAt: Date;
   ticketPrice: unknown;
   availableSeats: number;
+  deletedAt?: Date | null;
 }
 
 interface EventData {
@@ -23,9 +24,10 @@ interface EventData {
   availableSeats: number;
 }
 
-type EventPatch = Partial<EventData>;
+type EventPatch = Partial<EventData> & { deletedAt?: Date };
 
 interface EventWhere {
+  deletedAt?: null;
   startsAt?: { gt?: Date; gte?: Date; lte?: Date };
   ticketPrice?: { gte?: number; lte?: number };
   name?: { contains: string; mode: "insensitive" };
@@ -39,7 +41,6 @@ export interface EventsDatabase {
     findUnique(args: { where: { id?: string; code?: string } }): Promise<EventRecord | null>;
     create(args: { data: EventData }): Promise<EventRecord>;
     update(args: { where: { id: string }; data: EventPatch | { availableSeats: { increment: number } } }): Promise<EventRecord>;
-    delete(args: { where: { id: string } }): Promise<EventRecord>;
   };
 }
 
@@ -181,7 +182,7 @@ export function createEventHandlers(database: EventsDatabase) {
   async function list(_request: Request, response: Response) {
     try {
       const events = await database.event.findMany({
-        where: { startsAt: { gt: new Date() } },
+        where: { deletedAt: null, startsAt: { gt: new Date() } },
         orderBy: { startsAt: "asc" },
       });
       return response.status(200).json(events);
@@ -217,7 +218,7 @@ export function createEventHandlers(database: EventsDatabase) {
     const startsAt: NonNullable<EventWhere["startsAt"]> = { gt: new Date() };
     if (dateFrom) startsAt.gte = dateFrom;
     if (dateTo) startsAt.lte = dateTo;
-    const where: EventWhere = { startsAt };
+    const where: EventWhere = { deletedAt: null, startsAt };
     if (name.value) where.name = { contains: name.value, mode: "insensitive" };
     if (venue.value) where.venue = { contains: venue.value, mode: "insensitive" };
     if (category.value) where.category = { equals: category.value, mode: "insensitive" };
@@ -260,7 +261,7 @@ export function createEventHandlers(database: EventsDatabase) {
 
     try {
       const event = await database.event.findUnique({ where: { id } });
-      if (!event) return response.status(404).json({ error: "Event not found" });
+      if (!event || event.deletedAt) return response.status(404).json({ error: "Event not found" });
       if (data.code) {
         const duplicate = await database.event.findUnique({ where: { code: data.code } });
         if (duplicate && duplicate.id !== id) {
@@ -281,7 +282,9 @@ export function createEventHandlers(database: EventsDatabase) {
     const id = routeId(request);
     if (!id) return response.status(400).json({ error: "Invalid event ID" });
     try {
-      await database.event.delete({ where: { id } });
+      const event = await database.event.findUnique({ where: { id } });
+      if (!event || event.deletedAt) return response.status(404).json({ error: "Event not found" });
+      await database.event.update({ where: { id }, data: { deletedAt: new Date() } });
       return response.status(204).send();
     } catch (error) {
       if (missingRecordError(error)) return response.status(404).json({ error: "Event not found" });
@@ -298,6 +301,8 @@ export function createEventHandlers(database: EventsDatabase) {
       return response.status(400).json({ error: "Seats must be a whole number greater than zero" });
     }
     try {
+      const existing = await database.event.findUnique({ where: { id } });
+      if (!existing || existing.deletedAt) return response.status(404).json({ error: "Event not found" });
       const event = await database.event.update({
         where: { id },
         data: { availableSeats: { increment: seats } },

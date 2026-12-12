@@ -15,6 +15,7 @@
     "db:generate": "npm --workspace @event-booking/api run db:generate",
     "db:push": "npm --workspace @event-booking/api run db:push",
     "db:migrate": "npm --workspace @event-booking/api run db:migrate",
+    "db:seed": "npm --workspace @event-booking/api run db:seed",
     "admin:create": "npm --workspace @event-booking/api run admin:create"
   },
   "devDependencies": {
