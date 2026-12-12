@@ -40,7 +40,9 @@ npm run db:generate       # Regenerate the Prisma client
 npm run db:migrate        # Create/apply a local development migration
 ```
 
-The health test uses a mocked Prisma query so it can run without a local database. The Prisma schema includes users, events, and bookings as the starting point for the assessment's authentication, event management, and ticket rules.
+The health and authentication tests use mocked Prisma methods so they can run without a local database. Set `JWT_SECRET` to a random value of at least 32 bytes and `JWT_EXPIRES_IN_SECONDS` to a positive integer in `.env`. Compose supplies a local development secret automatically; replace it before deployment.
+
+The API includes public user registration and login. Registration always assigns the `USER` role, stores a bcrypt password hash, and returns a signed JWT with an expiry. The bearer-token middleware validates HS256 tokens and attaches the user ID and role to the request. Event management, booking, cancellation, and admin authorization are not implemented yet.
 
 ## Project layout
 
@@ -54,6 +56,6 @@ prompts/     AI conversation history for this assessment
 
 ## My AI Usage
 
-OpenAI ChatGPT (Codex) was used to review the assessment brief and create the initial project structure, Prisma models, health endpoint, and health tests. The test was written first and run before the endpoint implementation. AI assistance helped establish the tooling and a runnable starting point; the generated code should be reviewed and extended as the booking rules and user experience are implemented. The current phase does not implement authentication, event CRUD, booking flows, or cancellation.
+OpenAI ChatGPT (Codex) was used to review the assessment brief and create the project structure, Prisma models, health endpoint, and authentication tests and implementation. Tests were written and run before the related endpoint implementations. AI assistance helped establish the tooling and accelerate the initial API foundation; generated code should continue to be reviewed as the booking rules and user experience are implemented.
 
 The assessment asks for the full AI conversation history under `prompts/`. The current session transcript is saved there; add the exported history for any later AI sessions before submission.

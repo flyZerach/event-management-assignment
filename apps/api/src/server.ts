@@ -1,15 +1,21 @@
 import "dotenv/config";
-import { createApp, type HealthDatabase } from "./app.js";
+import { authConfigFromEnvironment } from "./auth.js";
+import { createApp, type AppDatabase } from "./app.js";
 
 const { PrismaClient } = (await import("@prisma/client")) as unknown as {
-  PrismaClient: new () => HealthDatabase & { $disconnect(): Promise<void> };
+  PrismaClient: new () => AppDatabase & { $disconnect(): Promise<void> };
 };
 const prisma = new PrismaClient();
-const app = createApp(prisma);
+const app = createApp(prisma, authConfigFromEnvironment());
 const port = Number(process.env.API_PORT ?? 3000);
 
 const server = app.listen(port, () => {
   console.log(`API listening on http://localhost:${port}`);
+});
+
+server.on("error", (error) => {
+  console.error("API server failed", error);
+  process.exitCode = 1;
 });
 
 async function shutdown() {

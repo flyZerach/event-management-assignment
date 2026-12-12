@@ -25,7 +25,10 @@ describe("GET /api/health", () => {
   });
 
   it("registers the handler at the health endpoint", () => {
-    const app = createApp({ $queryRaw: vi.fn() } as never);
+    const app = createApp(
+      { $queryRaw: vi.fn() } as never,
+      { jwtSecret: "test-secret-with-at-least-thirty-two-characters", jwtExpiresInSeconds: 3600 },
+    );
 
     expect(app.router.stack.some((layer) => layer.route?.path === "/api/health")).toBe(true);
   });
