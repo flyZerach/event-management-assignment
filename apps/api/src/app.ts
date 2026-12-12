@@ -1,6 +1,7 @@
 import cors from "cors";
 import express from "express";
 import { createAuthHandlers, type AuthConfig, type AuthDatabase } from "./auth.js";
+import { createBookingHandlers, type BookingDatabase } from "./bookings.js";
 import { createEventHandlers, type EventsDatabase } from "./events.js";
 
 export interface HealthDatabase {
@@ -18,12 +19,13 @@ export function createHealthHandler(prisma: HealthDatabase) {
   };
 }
 
-export type AppDatabase = HealthDatabase & AuthDatabase & EventsDatabase;
+export type AppDatabase = HealthDatabase & AuthDatabase & EventsDatabase & BookingDatabase;
 
 export function createApp(prisma: AppDatabase, authConfig: AuthConfig) {
   const app = express();
   const auth = createAuthHandlers(prisma, authConfig);
   const events = createEventHandlers(prisma);
+  const bookings = createBookingHandlers(prisma);
 
   app.use(cors());
   app.use(express.json());
@@ -34,9 +36,12 @@ export function createApp(prisma: AppDatabase, authConfig: AuthConfig) {
   app.post("/api/auth/login", auth.login);
   app.get("/api/events", auth.authenticate, events.list);
   app.post("/api/events", auth.authenticate, events.create);
+  app.post("/api/events/:id/book", auth.authenticate, bookings.book);
   app.put("/api/events/:id", auth.authenticate, events.update);
   app.delete("/api/events/:id", auth.authenticate, events.remove);
   app.post("/api/events/:id/add-seats", auth.authenticate, events.addSeats);
+  app.get("/api/bookings/me", auth.authenticate, bookings.myBookings);
+  app.post("/api/bookings/:id/cancel", auth.authenticate, bookings.cancel);
 
   return app;
 }
