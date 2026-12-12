@@ -16,6 +16,18 @@ export interface EventRecord {
   availableSeats: number;
 }
 
+export interface BookingRecord {
+  id: string;
+  userId: string;
+  eventId: string;
+  tickets: number;
+  ticketPriceAtBooking: string | number;
+  totalPrice: string | number;
+  status: "CONFIRMED" | "CANCELLED";
+  bookedAt: string;
+  event: EventRecord;
+}
+
 export interface EventFilters {
   name: string;
   venue: string;
@@ -98,4 +110,23 @@ export function getEvents(filters: EventFilters, token: string) {
   }
   const path = params.size > 0 ? `/api/events/search?${params}` : "/api/events";
   return request<EventRecord[]>(path, { token });
+}
+
+export function bookEvent(eventId: string, tickets: number, token: string) {
+  return request<BookingRecord>(`/api/events/${encodeURIComponent(eventId)}/book`, {
+    method: "POST",
+    token,
+    body: { tickets },
+  });
+}
+
+export function getMyBookings(token: string) {
+  return request<BookingRecord[]>("/api/bookings/me", { token });
+}
+
+export function cancelBooking(bookingId: string, token: string) {
+  return request<BookingRecord>(`/api/bookings/${encodeURIComponent(bookingId)}/cancel`, {
+    method: "POST",
+    token,
+  });
 }

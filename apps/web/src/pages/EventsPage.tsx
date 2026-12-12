@@ -5,7 +5,14 @@ import ErrorState from "../components/events/ErrorState";
 import EventFilters from "../components/events/EventFilters";
 import LoadingState from "../components/events/LoadingState";
 import { useAuth } from "../auth/AuthProvider";
-import { ApiError, getEvents, type EventFilters as EventFilterValues, type EventRecord } from "../lib/api";
+import useCurrentTime from "../hooks/useCurrentTime";
+import {
+  ApiError,
+  bookEvent,
+  getEvents,
+  type EventFilters as EventFilterValues,
+  type EventRecord,
+} from "../lib/api";
 
 const EMPTY_FILTERS: EventFilterValues = {
   name: "",
@@ -19,10 +26,13 @@ const EMPTY_FILTERS: EventFilterValues = {
 
 export default function EventsPage() {
   const { token } = useAuth();
+  const now = useCurrentTime();
   const [filters, setFilters] = useState<EventFilterValues>(EMPTY_FILTERS);
   const [events, setEvents] = useState<EventRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
+  const [bookingEventId, setBookingEventId] = useState<string | null>(null);
+  const [bookingFeedback, setBookingFeedback] = useState<Record<string, { type: "success" | "error"; message: string }>>({});
 
   const fetchEvents = useCallback(async (searchFilters: EventFilterValues) => {
     if (!token) return;
@@ -54,6 +64,43 @@ export default function EventsPage() {
   function clearFilters() {
     setFilters(EMPTY_FILTERS);
     void fetchEvents(EMPTY_FILTERS);
+  }
+
+  async function handleBook(eventId: string, tickets: number) {
+    if (!token || bookingEventId) return;
+    setBookingEventId(eventId);
+    setBookingFeedback((current) => {
+      const next = { ...current };
+      delete next[eventId];
+      return next;
+    });
+    try {
+      const booking = await bookEvent(eventId, tickets, token);
+      setBookingFeedback((current) => ({
+        ...current,
+        [eventId]: { type: "success", message: `${booking.tickets} ${booking.tickets === 1 ? "ticket" : "tickets"} booked.` },
+      }));
+      try {
+        setEvents(await getEvents(filters, token));
+      } catch (refreshError) {
+        if (refreshError instanceof ApiError && refreshError.status === 401) return;
+        setBookingFeedback((current) => ({
+          ...current,
+          [eventId]: {
+            type: "success",
+            message: "Booking confirmed. Seat availability could not be refreshed; reload events to update it.",
+          },
+        }));
+      }
+    } catch (bookingError) {
+      if (bookingError instanceof ApiError && bookingError.status === 401) return;
+      setBookingFeedback((current) => ({
+        ...current,
+        [eventId]: { type: "error", message: bookingError instanceof Error ? bookingError.message : "Could not book tickets." },
+      }));
+    } finally {
+      setBookingEventId(null);
+    }
   }
 
   return (
@@ -90,7 +137,17 @@ export default function EventsPage() {
           <EmptyState onClear={clearFilters} />
         ) : (
           <div className="events-grid" aria-live="polite">
-            {events.map((event) => <EventCard event={event} key={event.id} />)}
+            {events.map((event) => (
+              <EventCard
+                booking={bookingEventId === event.id}
+                event={event}
+                feedback={bookingFeedback[event.id]}
+                key={event.id}
+                now={now}
+                submitting={Boolean(bookingEventId)}
+                onBook={handleBook}
+              />
+            ))}
           </div>
         )}
       </section>

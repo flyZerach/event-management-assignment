@@ -252,6 +252,35 @@ select:focus-visible {
 .event-card-bottom { display: flex; align-items: baseline; justify-content: space-between; gap: 0.5rem; margin-top: 1.1rem; color: #68766e; font-size: 0.75rem; }
 .event-card-bottom p { margin: 0; }
 .event-card-bottom strong { margin-left: 0.25rem; color: #142520; font-size: 1.05rem; font-weight: 700; }
+.event-booking-controls { display: flex; align-items: end; gap: 0.7rem; margin-top: 1rem; border-top: 1px solid #e8e9e1; padding-top: 0.9rem; }
+.ticket-quantity { width: 5.5rem; }
+.ticket-quantity label { font-size: 0.74rem; }
+.ticket-quantity input { min-height: 2.55rem; padding: 0.45rem 0.55rem; }
+.book-button { flex: 1; min-height: 2.55rem; }
+.booking-feedback { margin: 0.7rem 0 0; font-size: 0.78rem; line-height: 1.5; }
+.booking-feedback.success { color: #28634e; }
+.booking-feedback.error { color: #923c2d; }
+
+.bookings-page { width: min(100% - 2.5rem, 80rem); min-height: 65vh; margin: 0 auto; padding: 3rem 0 4rem; }
+.bookings-heading { display: flex; align-items: end; justify-content: space-between; gap: 1.5rem; margin-bottom: 1.75rem; }
+.bookings-heading h1 { margin: 0.5rem 0 0; font-size: clamp(2.2rem, 4vw, 3.5rem); font-weight: 650; letter-spacing: -0.055em; }
+.bookings-heading > div > p:last-child { margin: 0.6rem 0 0; color: #68766e; font-size: 0.9rem; }
+.bookings-list { display: grid; gap: 0.9rem; margin-top: 1rem; }
+.booking-card { border: 1px solid #dce0d8; background: #fffefa; padding: clamp(1rem, 3vw, 1.4rem); }
+.booking-card-heading { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+.booking-card-heading h3 { margin: 0.45rem 0 0; font-size: 1.2rem; font-weight: 680; letter-spacing: -0.025em; }
+.booking-card-heading .event-venue { margin-top: 0.3rem; }
+.booking-status { flex: 0 0 auto; border: 1px solid #b9d6c4; padding: 0.35rem 0.55rem; color: #28634e; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+.booking-status.cancelled { border-color: #d7d9d1; color: #667168; }
+.booking-event-date { margin: 1rem 0 0; color: #47564e; font-size: 0.82rem; }
+.booking-details { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.75rem; margin-top: 1.2rem; border-top: 1px solid #e8e9e1; padding-top: 0.9rem; }
+.booking-details p { display: flex; flex-direction: column; gap: 0.25rem; margin: 0; color: #68766e; font-size: 0.75rem; }
+.booking-details strong { color: #142520; font-size: 0.95rem; font-weight: 680; }
+.booking-card-actions { display: flex; justify-content: end; margin-top: 0.9rem; }
+.cancel-button { min-height: 2.4rem; color: #893d31; }
+.cancel-button:hover:not(:disabled) { border-color: #d6a99d; background: #fff4f0; }
+.cancellation-note { margin: 0; color: #7b877f; font-size: 0.75rem; }
+.booking-notice, .booking-error { margin-bottom: 1rem; }
 
 .state-panel {
   display: flex;
@@ -288,10 +317,13 @@ select:focus-visible {
 }
 
 @media (max-width: 680px) {
-  .site-header-inner, .events-page, .not-found-page, .auth-page { width: min(100% - 2rem, 80rem); }
+  .site-header-inner, .events-page, .bookings-page, .not-found-page, .auth-page { width: min(100% - 2rem, 80rem); }
   .site-header-inner { min-height: 4rem; }
   .welcome-name { display: none; }
   .header-nav { gap: 0.55rem; }
+  .header-nav .nav-link { font-size: 0.72rem; }
+  .header-nav .button-quiet { min-height: 2.1rem; padding: 0.4rem 0.5rem; font-size: 0.72rem; }
+  .header-join { padding-inline: 0.55rem; font-size: 0.72rem; }
   .auth-page { min-height: auto; grid-template-columns: 1fr; gap: 2rem; padding: 2.4rem 0; }
   .auth-intro h1 { max-width: 30rem; font-size: clamp(2.8rem, 13vw, 4.2rem); }
   .auth-intro-copy { margin-top: 1rem; font-size: 0.95rem; }
@@ -303,6 +335,8 @@ select:focus-visible {
   .filters-grid { grid-template-columns: 1fr; }
   .filter-actions { grid-column: auto; flex-wrap: wrap; }
   .events-grid { grid-template-columns: 1fr; }
+  .bookings-page { padding-top: 2rem; }
+  .bookings-heading { align-items: start; flex-direction: column; }
 }
 
 @media (prefers-reduced-motion: reduce) {

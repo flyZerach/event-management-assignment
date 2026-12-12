@@ -1,7 +1,11 @@
-export default function ErrorState({ message, onRetry }: { message: string; onRetry(): void }) {
+export default function ErrorState({
+  title = "We couldn’t load the events",
+  message,
+  onRetry,
+}: { title?: string; message: string; onRetry(): void }) {
   return (
     <div className="state-panel state-error" role="alert">
-      <h3>We couldn’t load the events</h3>
+      <h3>{title}</h3>
       <p>{message}</p>
       <button className="button-secondary" onClick={onRetry} type="button">Try again</button>
     </div>
